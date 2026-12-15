@@ -1,4 +1,4 @@
-import { ProgramCard } from "./ProgramCard";
+import { ProgramCard } from "../ProgramCard";
 import "./WeeklySchedule.css";
 
 export function WeeklySchedule({ schedule }) {

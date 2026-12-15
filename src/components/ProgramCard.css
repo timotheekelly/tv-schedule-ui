@@ -102,6 +102,14 @@
   color: #bda891;
 }
 
+.program-genres {
+  margin: 0 0 8px;
+  color: #d49a5b;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
 .program-description {
   margin: 0;
   color: #cdbca8;

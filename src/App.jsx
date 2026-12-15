@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { fetchPrograms } from "./api/programsApi";
+import { fetchMovieLibrary } from "./api/libraryApi";
 import { fetchSchedule } from "./api/schedulesApi";
 import { fetchCurrentUser, logout } from "./api/authApi";
 import { toProgramCards } from "./mappers/programMapper";
 import { toWeeklySchedule } from "./mappers/scheduleMapper";
 import { AppHeader } from "./components/AppHeader";
-import { ViewTabs } from "./components/ViewTabs";
-import { SchedulePage } from "./pages/SchedulePage";
+import { SchedulePage } from "./pages/Schedule/SchedulePage";
+import { CreateSchedulePage } from "./pages/Schedule/CreateSchedulePage";
 import { LibraryPage } from "./pages/LibraryPage";
-import { LoginPage } from "./pages/LoginPage";
+import { MyListPage } from "./pages/MyListPage";
+import { LandingPage } from "./pages/LandingPage";
 
 import "./styles/base.css";
 import "./styles/layout.css";
@@ -26,12 +28,24 @@ function replaceProgram(program, updatedProgram) {
 }
 
 function App() {
-  const [user, setUser] = useState(undefined); // undefined = checking, null = logged out
+  const [user, setUser] = useState(undefined);
   const [programs, setPrograms] = useState([]);
+  const [movies, setMovies] = useState([]);
   const [schedule, setSchedule] = useState([]);
   const [activeView, setActiveView] = useState("SCHEDULE");
+  const [showCreateSchedule, setShowCreateSchedule] = useState(false);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState(null);
+
+  const loadScheduleAndPrograms = useCallback(async () => {
+    const [programData, scheduleData] = await Promise.all([
+      fetchPrograms(),
+      fetchSchedule()
+    ]);
+
+    setPrograms(toProgramCards(programData));
+    setSchedule(scheduleData ? toWeeklySchedule(scheduleData) : []);
+  }, []);
 
   useEffect(() => {
     async function loadInitialData() {
@@ -43,13 +57,7 @@ function App() {
           return;
         }
 
-        const [programData, scheduleData] = await Promise.all([
-          fetchPrograms(),
-          fetchSchedule()
-        ]);
-
-        setPrograms(toProgramCards(programData));
-        setSchedule(toWeeklySchedule(scheduleData));
+        await loadScheduleAndPrograms();
       } catch (error) {
         setErrorMessage(error.message);
       } finally {
@@ -58,7 +66,7 @@ function App() {
     }
 
     loadInitialData();
-  }, []);
+  }, [loadScheduleAndPrograms]);
 
   async function handleLogout() {
     await logout();
@@ -75,44 +83,23 @@ function App() {
     );
 
     setSchedule((currentSchedule) =>
-      currentSchedule.map((day) => {
-        const updatedEntries = day.entries.map((entry) => ({
-          ...entry,
-          content: replaceProgram(entry.content, updatedProgram)
-        }));
-
-        return {
-          ...day,
-          entries: updatedEntries,
-          featureMovie: replaceProgram(day.featureMovie, updatedProgram),
-          primaryTvShow: replaceProgram(day.primaryTvShow, updatedProgram),
-          secondaryTvShow: replaceProgram(day.secondaryTvShow, updatedProgram)
-        };
-      })
+      currentSchedule.map((day) => ({
+        ...day,
+        movies: day.movies.map((program) => replaceProgram(program, updatedProgram)),
+        tvShows: day.tvShows.map((program) => replaceProgram(program, updatedProgram))
+      }))
     );
   }
 
-  if (user === undefined || loading) {
-    return (
-      <main className="page">
-        <section className="status-panel">
-          <p className="eyebrow">Media Scheduler</p>
-          <h1>Loading your schedule...</h1>
-          <p>Checking the shelves and setting up the week.</p>
-        </section>
-      </main>
-    );
-  }
-
-  if (!user) {
-    return <LoginPage />;
+  async function handleScheduleCreated() {
+    setShowCreateSchedule(false);
+    await loadScheduleAndPrograms();
   }
 
   if (errorMessage) {
     return (
       <main className="page">
         <section className="status-panel">
-          <p className="eyebrow">Media Scheduler</p>
           <h1>Something went wrong</h1>
           <p>{errorMessage}</p>
         </section>
@@ -120,27 +107,52 @@ function App() {
     );
   }
 
+  if (loading) {
+    return (
+      <main className="page">
+        <section className="status-panel">
+          <h1>Loading TeleWave...</h1>
+          <p>Checking what's on tonight.</p>
+        </section>
+      </main>
+    );
+  }
+
+  if (!user) {
+    return <LandingPage />;
+  }
+
   return (
-    <main className="page">
+    <>
       <AppHeader
         activeView={activeView}
-        scheduleCount={schedule.length}
-        programCount={programs.length}
+        onViewChange={setActiveView}
         user={user}
         onLogout={handleLogout}
       />
 
-      <ViewTabs activeView={activeView} onViewChange={setActiveView} />
+      <main className="page">
+        {activeView === "SCHEDULE" &&
+          (showCreateSchedule ? (
+            <CreateSchedulePage
+              schedule={schedule}
+              onBack={() => setShowCreateSchedule(false)}
+              onScheduleCreated={handleScheduleCreated}
+            />
+          ) : (
+            <SchedulePage
+              schedule={schedule}
+              onCreateSchedule={() => setShowCreateSchedule(true)}
+            />
+          ))}
 
-      {activeView === "SCHEDULE" ? (
-        <SchedulePage schedule={schedule} />
-      ) : (
-        <LibraryPage
-          programs={programs}
-          onProgramUpdated={handleProgramUpdated}
-        />
-      )}
-    </main>
+        {activeView === "MY_LIST" && <MyListPage />}
+
+        {activeView === "LIBRARY" && (
+          <LibraryPage programs={programs} onProgramUpdated={handleProgramUpdated} />
+        )}
+      </main>
+    </>
   );
 }
 

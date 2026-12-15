@@ -1,0 +1,117 @@
+.schedule-cell {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 3.5rem;
+  border-radius: 0.75rem;
+  font: inherit;
+}
+
+.schedule-cell-empty {
+  justify-content: center;
+  gap: 0.4rem;
+  border: 2px dashed rgba(212, 154, 91, 0.55);
+  background: transparent;
+  color: #d49a5b;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.schedule-cell-empty:hover {
+  border-color: #d49a5b;
+  background: rgba(212, 154, 91, 0.08);
+}
+
+.schedule-cell-filled {
+  position: relative;
+  gap: 0.75rem;
+  padding: 0.4rem 0.6rem;
+  background: rgba(23, 17, 15, 0.6);
+  border: 1px solid rgba(245, 234, 215, 0.12);
+}
+
+.schedule-cell-thumb {
+  flex-shrink: 0;
+  width: 3.75rem;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #2b211d;
+}
+
+.schedule-cell-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.schedule-cell-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #f9e8ce;
+  font-weight: 700;
+}
+
+.schedule-cell-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.schedule-cell-menu-trigger {
+  border: 0;
+  background: none;
+  padding: 0.3rem 0.5rem;
+  color: #bda891;
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  border-radius: 0.4rem;
+}
+
+.schedule-cell-menu-trigger:hover {
+  color: #f5ead7;
+  background: rgba(245, 234, 215, 0.08);
+}
+
+.schedule-cell-menu-dropdown {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 8rem;
+  margin-top: 0.25rem;
+  padding: 0.3rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(245, 234, 215, 0.16);
+  background: #241a17;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4);
+}
+
+.schedule-cell-menu-dropdown button {
+  border: 0;
+  background: none;
+  padding: 0.45rem 0.6rem;
+  border-radius: 0.4rem;
+  color: #f5ead7;
+  text-align: left;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.schedule-cell-menu-dropdown button:hover {
+  background: rgba(245, 234, 215, 0.08);
+}
+
+.schedule-cell-menu-dropdown button.danger {
+  color: #f0b0a8;
+}

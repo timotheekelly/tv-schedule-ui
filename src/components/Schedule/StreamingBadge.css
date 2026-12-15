@@ -1,0 +1,21 @@
+.streaming-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #fff4df;
+  font-weight: 700;
+}
+
+.streaming-badge-sm {
+  width: 20px;
+  height: 20px;
+  font-size: 0.65rem;
+}
+
+.streaming-badge-lg {
+  width: 26px;
+  height: 26px;
+  font-size: 0.78rem;
+}

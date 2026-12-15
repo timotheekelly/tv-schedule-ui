@@ -1,29 +1,73 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { updateProgram } from "../api/programsApi";
+import { fetchMovieLibrary, fetchTvShowLibrary } from "../api/libraryApi";
 import { toProgramCards } from "../mappers/programMapper";
 import { ProgramCard } from "../components/ProgramCard";
 import { ProgramEditForm } from "../components/ProgramEditForm";
-import { LibraryToolbar } from "../components/LibraryToolbar";
+import { LibraryToolbar } from "../components/Library/LibraryToolbar/LibraryToolbar";
 import "./LibraryPage.css";
 
 export function LibraryPage({ programs, onProgramUpdated }) {
   const [selectedType, setSelectedType] = useState("ALL");
   const [searchTerm, setSearchTerm] = useState("");
+  const [searchResults, setSearchResults] = useState(null);
+  const [isSearching, setIsSearching] = useState(false);
   const [editingProgram, setEditingProgram] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
 
+  useEffect(() => {
+    const trimmedTerm = searchTerm.trim();
+
+    if (trimmedTerm === "") {
+      setSearchResults(null);
+      setIsSearching(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsSearching(true);
+
+    const timeoutId = setTimeout(async () => {
+      try {
+        const results =
+          selectedType === "MOVIE"
+            ? await fetchMovieLibrary(trimmedTerm)
+            : selectedType === "TV_SHOW"
+              ? await fetchTvShowLibrary(trimmedTerm)
+              : (await Promise.all([
+                  fetchMovieLibrary(trimmedTerm),
+                  fetchTvShowLibrary(trimmedTerm)
+                ])).flatMap((result) => result ?? []);
+
+        if (!cancelled) {
+          setSearchResults(toProgramCards(results));
+          setErrorMessage(null);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setSearchResults([]);
+          setErrorMessage(error.message);
+        }
+      } finally {
+        if (!cancelled) {
+          setIsSearching(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeoutId);
+    };
+  }, [searchTerm, selectedType]);
+
   const visiblePrograms = useMemo(() => {
-    return programs.filter((program) => {
-      const matchesType =
-        selectedType === "ALL" || program.type === selectedType;
+    const sourcePrograms = searchResults ?? programs;
 
-      const matchesSearch = (program.title ?? "")
-        .toLowerCase()
-        .includes(searchTerm.trim().toLowerCase());
-
-      return matchesType && matchesSearch;
+    return sourcePrograms.filter((program) => {
+      return selectedType === "ALL" || program.type === selectedType;
     });
-  }, [programs, selectedType, searchTerm]);
+  }, [programs, searchResults, selectedType]);
 
   function handleEditProgram(program) {
     setEditingProgram(program);
@@ -72,7 +116,12 @@ export function LibraryPage({ programs, onProgramUpdated }) {
         />
       )}
 
-      {visiblePrograms.length === 0 ? (
+      {isSearching && visiblePrograms.length === 0 ? (
+        <section className="empty-state">
+          <p className="eyebrow">Searching</p>
+          <h2>Looking for "{searchTerm.trim()}"...</h2>
+        </section>
+      ) : visiblePrograms.length === 0 ? (
         <section className="empty-state">
           <p className="eyebrow">No results</p>
           <h2>No programs found</h2>
@@ -87,7 +136,7 @@ export function LibraryPage({ programs, onProgramUpdated }) {
             <ProgramCard
               key={program.id}
               program={program}
-              onEdit={handleEditProgram}
+              onEdit={searchResults ? undefined : handleEditProgram}
             />
           ))}
         </section>

@@ -1,0 +1,130 @@
+.schedule-panel {
+  /* Point this at your wordmark font if you already have it loaded. */
+  --schedule-display-font: Georgia, serif;
+
+  padding: clamp(1rem, 3.25vw, 3.25rem);
+  color: #f9e8ce;
+  text-align: left;
+}
+
+.schedule-heading-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.schedule-heading {
+  margin: 0;
+  font-family: var(--schedule-display-font);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.schedule-date-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #d49a5b;
+}
+
+.schedule-date-nav button {
+  padding: 0.2rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.schedule-date-nav button:hover {
+  background: rgba(212, 154, 91, 0.16);
+}
+
+.schedule-date {
+  min-width: 9rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.schedule-content {
+  padding: clamp(1rem, 3vw, 3rem);
+  border-radius: 0.875rem;
+  background-color: #24211c7f;
+}
+
+.schedule-day-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.schedule-tv-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (max-width: 860px) {
+  .schedule-day-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.empty-schedule {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1.25rem, 3vw, 2.5rem);
+  min-height: clamp(20rem, 40vw, 29rem);
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 2px dashed #84673f;
+  border-radius: 0.875rem;
+  text-align: center;
+}
+
+.empty-schedule-icon {
+  width: clamp(4rem, 7vw, 6.5rem);
+  color: #85857c;
+}
+
+.empty-schedule p {
+  max-width: 24rem;
+  margin: 0;
+  font-family: var(--schedule-display-font);
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.empty-schedule button {
+  padding: 0.875rem 1.125rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background-color: #c98e3c;
+  color: #211810;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.empty-schedule button:hover {
+  background-color: #dda553;
+}
+
+.empty-schedule button:focus-visible {
+  outline: 2px solid #f9e8ce;
+  outline-offset: 4px;
+}

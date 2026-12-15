@@ -21,27 +21,22 @@ export function ProgramCard({ program, onEdit, onDelete }) {
         <div className="program-card-meta">
           <p className="program-type">{program.typeLabel}</p>
 
-          {program.streamingPlatformLabel && (
-            <p className="program-platform">{program.streamingPlatformLabel}</p>
-          )}
+          {program.releaseYear && <p className="program-platform">{program.releaseYear}</p>}
         </div>
 
         <h2>{program.title}</h2>
 
-        {program.description && (
-          <p className="program-description">{program.description}</p>
+        {program.genres?.length > 0 && (
+          <p className="program-genres">{program.genres.join(" · ")}</p>
         )}
 
+        {program.overview && <p className="program-description">{program.overview}</p>}
+
         <div className="program-card-footer">
-          {program.rottenTomatoesUrl && (
-            <a
-              href={program.rottenTomatoesUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="program-link"
-            >
-              Rotten Tomatoes
-            </a>
+          {program.streamingBadges?.length > 0 && (
+            <p className="program-platform">
+              {program.streamingBadges.map((badge) => badge.platform).join(", ")}
+            </p>
           )}
 
           {(onEdit || onDelete) && (

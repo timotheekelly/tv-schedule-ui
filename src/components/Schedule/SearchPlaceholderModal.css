@@ -1,0 +1,68 @@
+.search-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 7, 6, 0.7);
+  padding: 1rem;
+}
+
+.search-modal {
+  width: min(26rem, 100%);
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(245, 234, 215, 0.16);
+  background: #211a17;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+.search-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.search-modal-header h3 {
+  margin: 0;
+  color: #f9e8ce;
+  font-size: 1.1rem;
+}
+
+.search-modal-header button {
+  border: 0;
+  background: none;
+  color: #bda891;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.search-modal-header button:hover {
+  color: #f5ead7;
+}
+
+.search-modal input {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(245, 234, 215, 0.18);
+  border-radius: 0.6rem;
+  background: rgba(0, 0, 0, 0.25);
+  color: #f5ead7;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.search-modal input:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.search-modal-note {
+  margin: 0.75rem 0 0;
+  color: #bda891;
+  font-size: 0.82rem;
+  text-align: center;
+}
