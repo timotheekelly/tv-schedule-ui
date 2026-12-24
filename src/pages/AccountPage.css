@@ -1,0 +1,20 @@
+.account-page h2 {
+  margin: 0 0 24px;
+}
+
+.account-page button {
+  padding: 10px 20px;
+  border-radius: 999px;
+  color: #17110f;
+  background: #d49a5b;
+  cursor: pointer;
+}
+
+.account-page button:hover {
+  background: #edb87e;
+}
+
+.account-page button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}

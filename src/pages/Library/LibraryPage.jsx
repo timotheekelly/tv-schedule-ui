@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { updateProgram } from "../api/programsApi";
-import { fetchMovieLibrary, fetchTvShowLibrary } from "../api/libraryApi";
-import { toProgramCards } from "../mappers/programMapper";
-import { ProgramCard } from "../components/ProgramCard";
-import { ProgramEditForm } from "../components/ProgramEditForm";
-import { LibraryToolbar } from "../components/Library/LibraryToolbar/LibraryToolbar";
+import { updateProgram } from "../../api/programsApi";
+import { fetchMovieLibrary, fetchTvShowLibrary } from "../../api/libraryApi";
+import { toProgramCards } from "../../mappers/programMapper";
+import { ProgramCard } from "../../components/ProgramCard";
+import { LibraryToolbar } from "../../components/Library/LibraryToolbar/LibraryToolbar";
 import "./LibraryPage.css";
 
 export function LibraryPage({ programs, onProgramUpdated }) {
@@ -12,7 +11,6 @@ export function LibraryPage({ programs, onProgramUpdated }) {
   const [searchTerm, setSearchTerm] = useState("");
   const [searchResults, setSearchResults] = useState(null);
   const [isSearching, setIsSearching] = useState(false);
-  const [editingProgram, setEditingProgram] = useState(null);
   const [errorMessage, setErrorMessage] = useState(null);
 
   useEffect(() => {
@@ -69,15 +67,6 @@ export function LibraryPage({ programs, onProgramUpdated }) {
     });
   }, [programs, searchResults, selectedType]);
 
-  function handleEditProgram(program) {
-    setEditingProgram(program);
-    setErrorMessage(null);
-  }
-
-  function handleCancelEdit() {
-    setEditingProgram(null);
-    setErrorMessage(null);
-  }
 
   async function handleSaveProgram(id, form) {
     try {
@@ -86,7 +75,6 @@ export function LibraryPage({ programs, onProgramUpdated }) {
 
       onProgramUpdated(updatedProgramCard);
 
-      setEditingProgram(null);
       setErrorMessage(null);
     } catch (error) {
       setErrorMessage(error.message);
@@ -106,14 +94,6 @@ export function LibraryPage({ programs, onProgramUpdated }) {
         <section className="inline-error" role="alert">
           <p>{errorMessage}</p>
         </section>
-      )}
-
-      {editingProgram && (
-        <ProgramEditForm
-          program={editingProgram}
-          onCancel={handleCancelEdit}
-          onSave={handleSaveProgram}
-        />
       )}
 
       {isSearching && visiblePrograms.length === 0 ? (
@@ -136,7 +116,6 @@ export function LibraryPage({ programs, onProgramUpdated }) {
             <ProgramCard
               key={program.id}
               program={program}
-              onEdit={searchResults ? undefined : handleEditProgram}
             />
           ))}
         </section>

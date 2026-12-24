@@ -1,4 +1,4 @@
-import { getLoginUrl } from "../api/authApi";
+import { getLoginUrl } from "../../api/authApi";
 import "./LoginPage.css";
 
 export function LoginPage() {

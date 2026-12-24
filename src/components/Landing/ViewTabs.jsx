@@ -2,6 +2,7 @@ import "./ViewTabs.css";
 
 const VIEWS = [
   { id: "SCHEDULE", label: "Schedule" },
+  { id: "PLAYLIST", label: "Playlist" },
   { id: "MY_LIST", label: "My List" },
   { id: "LIBRARY", label: "Library" }
 ];

@@ -1,4 +1,5 @@
-import { ViewTabs } from "./ViewTabs";
+import { useEffect, useRef, useState } from "react";
+import { ViewTabs } from "./Landing/ViewTabs";
 import { TvAntennaIcon } from "./TvAntennaIcon";
 import { getLoginUrl } from "../api/authApi";
 import "./AppHeader.css";
@@ -12,10 +13,77 @@ function UserIcon() {
   );
 }
 
-export function AppHeader({ activeView, onViewChange, user, onLogout }) {
-  const displayName = user?.name ?? user?.displayName ?? "Account";
-  const pictureUrl = user?.picture ?? user?.pictureUrl ?? null;
+function ProfileMenu({ displayName, pictureUrl, onViewChange, onLogout, signingOut }) {
+  const [open, setOpen] = useState(false);
+  const container = useRef(null);
+  const trigger = useRef(null);
 
+  useEffect(() => {
+    if (!open) return;
+
+    function closeOutside(event) {
+      if (!container.current?.contains(event.target)) setOpen(false);
+    }
+
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, [open]);
+
+  function closeMenu() {
+    setOpen(false);
+    trigger.current.focus();
+  }
+
+  return (
+    <div
+      className="profile-menu"
+      ref={container}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) closeMenu();
+      }}
+    >
+      <button
+        ref={trigger}
+        type="button"
+        className="user-panel"
+        aria-label={`Profile for ${displayName}`}
+        aria-expanded={open}
+        aria-controls="profile-options"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="user-avatar">
+          {pictureUrl ? (
+            <img src={pictureUrl} alt="" referrerPolicy="no-referrer" />
+          ) : (
+            <UserIcon />
+          )}
+        </span>
+        <span className="user-name">{displayName}</span>
+      </button>
+
+      <div id="profile-options" className="profile-options" hidden={!open}>
+        <button type="button" onClick={() => {
+          closeMenu();
+          onViewChange("ACCOUNT");
+        }}>
+          Account
+        </button>
+        <button type="button" disabled={signingOut} onClick={() => {
+          closeMenu();
+          onLogout();
+        }}>
+          {signingOut ? "Signing out…" : "Sign out"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function AppHeader({ activeView, onViewChange, displayName, user, onLogout, signingOut }) {
   return (
     <header className="site-header">
       <div className="site-header-inner">
@@ -31,16 +99,13 @@ export function AppHeader({ activeView, onViewChange, user, onLogout }) {
             <>
               <ViewTabs activeView={activeView} onViewChange={onViewChange} />
 
-              <button type="button" className="user-panel" onClick={onLogout} title="Sign out">
-                <span className="user-avatar">
-                  {pictureUrl ? (
-                    <img src={pictureUrl} alt="" referrerPolicy="no-referrer" />
-                  ) : (
-                    <UserIcon />
-                  )}
-                </span>
-                <span className="user-name">{displayName}</span>
-              </button>
+              <ProfileMenu
+                displayName={displayName}
+                pictureUrl={user.picture ?? user.pictureUrl}
+                onViewChange={onViewChange}
+                onLogout={onLogout}
+                signingOut={signingOut}
+              />
             </>
           ) : (
             <>

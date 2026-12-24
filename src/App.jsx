@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchPrograms } from "./api/programsApi";
-import { fetchMovieLibrary } from "./api/libraryApi";
 import { fetchSchedule } from "./api/schedulesApi";
 import { fetchCurrentUser, logout } from "./api/authApi";
 import { toProgramCards } from "./mappers/programMapper";
 import { toWeeklySchedule } from "./mappers/scheduleMapper";
+import { AccountPage } from "./pages/AccountPage";
 import { AppHeader } from "./components/AppHeader";
 import { SchedulePage } from "./pages/Schedule/SchedulePage";
 import { CreateSchedulePage } from "./pages/Schedule/CreateSchedulePage";
-import { LibraryPage } from "./pages/LibraryPage";
+import { LibraryPage } from "./pages/Library/LibraryPage";
 import { MyListPage } from "./pages/MyListPage";
 import { LandingPage } from "./pages/LandingPage";
+import { PlaylistPage} from "./pages/Playlists/PlaylistPage";
 
 import "./styles/base.css";
 import "./styles/layout.css";
@@ -30,7 +31,8 @@ function replaceProgram(program, updatedProgram) {
 function App() {
   const [user, setUser] = useState(undefined);
   const [programs, setPrograms] = useState([]);
-  const [movies, setMovies] = useState([]);
+  const [signingOut, setSigningOut] = useState(false);
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const [schedule, setSchedule] = useState([]);
   const [activeView, setActiveView] = useState("SCHEDULE");
   const [showCreateSchedule, setShowCreateSchedule] = useState(false);
@@ -69,10 +71,21 @@ function App() {
   }, [loadScheduleAndPrograms]);
 
   async function handleLogout() {
-    await logout();
-    setUser(null);
-    setPrograms([]);
-    setSchedule([]);
+    setSigningOut(true);
+    setLogoutFailed(false);
+    try {
+      await logout();
+      setUser(null);
+      setPrograms([]);
+      setSchedule([]);
+      setShowCreateSchedule(false);
+      setActiveView("SCHEDULE");
+      window.scrollTo(0, 0);
+    } catch {
+      setLogoutFailed(true);
+    } finally {
+      setSigningOut(false);
+    }
   }
 
   function handleProgramUpdated(updatedProgram) {
@@ -122,16 +135,26 @@ function App() {
     return <LandingPage />;
   }
 
+  const displayName = user.name || user.displayName || user.username || "Account";
+
   return (
     <>
       <AppHeader
         activeView={activeView}
         onViewChange={setActiveView}
+        displayName={displayName}
         user={user}
+        signingOut={signingOut}
         onLogout={handleLogout}
       />
 
       <main className="page">
+        {logoutFailed && <p role="alert">Couldn’t sign out. Please try again.</p>}
+
+        {activeView === "ACCOUNT" && (
+          <AccountPage displayName={displayName} onLogout={handleLogout} signingOut={signingOut} />
+        )}
+
         {activeView === "SCHEDULE" &&
           (showCreateSchedule ? (
             <CreateSchedulePage
@@ -145,6 +168,8 @@ function App() {
               onCreateSchedule={() => setShowCreateSchedule(true)}
             />
           ))}
+
+        {activeView === "PLAYLISTS" && <PlaylistPage />}
 
         {activeView === "MY_LIST" && <MyListPage />}
 

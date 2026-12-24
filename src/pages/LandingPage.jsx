@@ -1,6 +1,9 @@
 import { getLoginUrl } from "../api/authApi";
 import { AppHeader } from "../components/AppHeader";
 import { TvAntennaIcon } from "../components/TvAntennaIcon";
+
+import landingBanner from '../assets/landing-banner.jpg';
+
 import "./LandingPage.css";
 
 const FEATURES = [
@@ -92,7 +95,12 @@ export function LandingPage() {
         </section>
 
         <section className="landing-photo-banner" aria-hidden="true">
-          <div className="landing-photo-banner-placeholder" />
+          <img
+            src={landingBanner}
+            alt=""
+            className="landing-photo-banner-image"
+            loading="lazy"
+          />
         </section>
 
         <section className="landing-final-cta">

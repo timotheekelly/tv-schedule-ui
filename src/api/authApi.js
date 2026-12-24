@@ -14,8 +14,17 @@ export async function fetchCurrentUser() {
 }
 
 export async function logout() {
-  await fetch(`${API_BASE_URL}/api/auth/logout`, {
+  const csrf = await fetch(`${API_BASE_URL}/api/auth/csrf`, {
+    credentials: "include",
+    cache: "no-store"
+  });
+  if (!csrf.ok) throw new Error("Failed to fetch sign-out token");
+  const { headerName, token } = await csrf.json();
+
+  const response = await fetch(`${API_BASE_URL}/api/auth/logout`, {
     method: "POST",
+    headers: { [headerName]: token },
     credentials: "include"
   });
+  if (!response.ok) throw new Error("Failed to sign out");
 }

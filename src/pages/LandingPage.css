@@ -9,7 +9,7 @@
 
 .landing-cta {
   display: inline-block;
-  padding: 1.1rem 2.25rem;
+  padding: 1.5rem 2.25rem;
   border-radius: 0.75rem;
   background-color: #c98e3c;
   color: #211810;
@@ -26,6 +26,10 @@
   margin: 0.75rem 0 0;
   color: #93897e;
   font-size: 0.85rem;
+}
+
+.landing-final-cta .landing-tagline {
+  margin-top: 1rem;
 }
 
 /* ---------- Hero ---------- */
@@ -180,16 +184,37 @@
 
 .landing-photo-banner {
   width: 100%;
+  aspect-ratio: 16 / 4.5;
+  max-height: 420px;
   margin-top: clamp(2rem, 5vw, 3rem);
+  overflow: hidden;
+  position: relative;
 }
 
-.landing-photo-banner-placeholder {
+.landing-photo-banner-image {
   width: 100%;
-  aspect-ratio: 16 / 7;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 55%;
+  display: block;
+}
+
+.landing-photo-banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(circle at 30% 70%, rgba(212, 154, 91, 0.35), transparent 55%),
-    radial-gradient(circle at 75% 40%, rgba(109, 70, 42, 0.4), transparent 50%),
-    linear-gradient(180deg, #241a17 0%, #150f0d 100%);
+    radial-gradient(
+      circle at 30% 70%,
+      rgba(212, 154, 91, 0.35),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 75% 40%,
+      rgba(109, 70, 42, 0.4),
+      transparent 50%
+    );
+  pointer-events: none;
 }
 
 /* ---------- Final CTA ---------- */
